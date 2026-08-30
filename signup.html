@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up — NEON BLASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon">⚡</span>
+        <h1 class="logo-text">NEON BLASTER</h1>
+      </div>
+
+      <h2 class="auth-title">CREATE ACCOUNT</h2>
+      <p class="auth-subtitle">Join the battle. Claim your rank.</p>
+
+      <!-- Error / Success messages -->
+      <div id="msg" class="msg hidden"></div>
+
+      <div class="form-group">
+        <label for="username">CALLSIGN</label>
+        <input type="text" id="username" placeholder="Enter your callsign" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">EMAIL</label>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">PASSWORD <span class="hint">(min 6 chars)</span></label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+
+      <button class="btn-primary" id="signupBtn" onclick="handleSignup()">
+        <span class="btn-text">ENLIST NOW</span>
+        <span class="btn-loader hidden">LOADING...</span>
+      </button>
+
+      <p class="auth-switch">Already enlisted? <a href="login.html">LOG IN</a></p>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    async function handleSignup() {
+      const username = document.getElementById('username').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('signupBtn');
+
+      // Client-side validation
+      if (!username || !email || !password) {
+        showMsg('All fields are required.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showMsg('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      setLoading(btn, true);
+
+      // Call the signup function from auth.js
+      const result = await signup(username, email, password);
+
+      setLoading(btn, false);
+
+      if (result.success) {
+        showMsg('Account created! Redirecting to game...', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+      } else {
+        showMsg(result.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

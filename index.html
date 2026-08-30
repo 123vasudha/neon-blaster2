@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEON BLASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- If not logged in, redirect immediately (handled in script below) -->
+
+  <div id="game-page">
+    <!-- ── HUD Bar (top) ─────────────────────── -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="score-val">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">HEALTH</span>
+          <span class="hud-value" id="health-val">100</span>
+        </div>
+      </div>
+
+      <div class="hud-logo">⚡ NEON BLASTER</div>
+
+      <div class="hud-right">
+        <div class="hud-item">
+          <span class="hud-label">PILOT</span>
+          <span class="hud-value" style="font-size:0.75rem" id="username-val">—</span>
+        </div>
+        <button id="logout-btn" onclick="logout()">EJECT</button>
+      </div>
+    </div>
+
+    <!-- ── Phaser canvas container ───────────── -->
+    <div id="game-canvas"></div>
+
+    <!-- ── Leaderboard sidebar ───────────────── -->
+    <div id="leaderboard-panel">
+      <div class="lb-title">🏆 TOP PILOTS</div>
+      <div id="lb-list">
+        <div style="color:#5a8a99;font-size:0.7rem;text-align:center;padding:10px">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phaser 3 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+
+  <!-- Our files -->
+  <script src="auth.js"></script>
+  <script src="game.js"></script>
+
+  <script>
+    // ── Auth guard ──────────────────────────────
+    // If the user is not logged in, send them to login
+    if (!isLoggedIn()) {
+      window.location.href = 'login.html';
+    } else {
+      // Show the username in the HUD
+      document.getElementById('username-val').textContent = getUsername();
+
+      // Load leaderboard on page load
+      loadLeaderboard();
+    }
+
+    // ── Leaderboard renderer ────────────────────
+    async function loadLeaderboard() {
+      const entries = await fetchLeaderboard();
+      const list    = document.getElementById('lb-list');
+
+      if (entries.length === 0) {
+        list.innerHTML = '<div style="color:#5a8a99;font-size:0.7rem;text-align:center;padding:10px">No scores yet.</div>';
+        return;
+      }
+
+      const rankClass = ['gold','silver','bronze'];
+      list.innerHTML = entries.map(e => `
+        <div class="lb-row">
+          <span class="lb-rank ${rankClass[e.rank - 1] || ''}">#${e.rank}</span>
+          <span class="lb-name">${e.username}</span>
+          <span class="lb-score">${e.score}</span>
+        </div>
+      `).join('');
+    }
+
+    // Called from game.js when game is over to refresh leaderboard
+    function refreshLeaderboard() {
+      loadLeaderboard();
+    }
+
+    // Update HUD score + health — called from game.js
+    function updateHUD(score, health) {
+      document.getElementById('score-val').textContent  = score;
+      document.getElementById('health-val').textContent = health;
+      // Turn health red when low
+      const hEl = document.getElementById('health-val');
+      hEl.style.color = health <= 30 ? 'var(--neon-red)' : 'var(--neon-green)';
+    }
+  </script>
+</body>
+</html>

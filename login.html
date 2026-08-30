@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — NEON BLASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon">⚡</span>
+        <h1 class="logo-text">NEON BLASTER</h1>
+      </div>
+
+      <h2 class="auth-title">WELCOME BACK</h2>
+      <p class="auth-subtitle">Your enemies are waiting.</p>
+
+      <div id="msg" class="msg hidden"></div>
+
+      <div class="form-group">
+        <label for="email">EMAIL</label>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">PASSWORD</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+
+      <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
+        <span class="btn-text">ENTER THE ARENA</span>
+        <span class="btn-loader hidden">LOADING...</span>
+      </button>
+
+      <p class="auth-switch">New recruit? <a href="signup.html">SIGN UP</a></p>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Allow pressing Enter to submit
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    async function handleLogin() {
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('loginBtn');
+
+      if (!email || !password) {
+        showMsg('Email and password are required.', 'error');
+        return;
+      }
+
+      setLoading(btn, true);
+
+      const result = await login(email, password);
+
+      setLoading(btn, false);
+
+      if (result.success) {
+        showMsg('Login successful! Loading game...', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+      } else {
+        showMsg(result.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>
